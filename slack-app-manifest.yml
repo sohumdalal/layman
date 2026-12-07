@@ -1,0 +1,44 @@
+# Paste at api.slack.com/apps -> Create New App -> From a manifest
+display_information:
+  name: Layman
+  description: Plain-English, source-checked explanations of any Slack message, in your DM.
+features:
+  bot_user:
+    display_name: Layman
+    always_online: true
+  slash_commands:
+    - command: /layman
+      description: Explain a Slack message in my DM
+      usage_hint: "<message link>"
+      should_escape: false
+  app_home:
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: false
+oauth_config:
+  scopes:
+    bot:
+      - chat:write
+      - im:write
+      - im:history
+      - im:read
+      - channels:history
+      - groups:history
+      - reactions:read
+      - app_mentions:read
+      - commands
+      - users:read
+    user:
+      - channels:history
+      - groups:history
+      - search:read
+      - reactions:write
+settings:
+  event_subscriptions:
+    bot_events:
+      - message.im
+      - reaction_added
+      - reaction_removed
+      - app_mention
+  interactivity:
+    is_enabled: true
+  socket_mode_enabled: true

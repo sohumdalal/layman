@@ -1,0 +1,23 @@
+# Second, tiny Slack app. Only provides the private "Explain with Layman" message shortcut.
+# Create it from this manifest, install it, and generate an app-level token (connections:write).
+# Put that token in SLACK_SHORTCUT_APP_TOKEN. It needs no bot scopes: DMs are sent by the main Layman app.
+display_information:
+  name: Layman Shortcut
+  description: Private one-click trigger for Layman.
+features:
+  bot_user:
+    display_name: Layman Shortcut
+    always_online: false
+  shortcuts:
+    - name: Explain with Layman
+      type: message
+      callback_id: layman_explain
+      description: Explain this message in plain English, in my DM.
+oauth_config:
+  scopes:
+    bot:
+      - commands
+settings:
+  interactivity:
+    is_enabled: true
+  socket_mode_enabled: true

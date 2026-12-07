@@ -1,0 +1,55 @@
+# yaml-language-server: $schema=https://astropods.com/schema/package.json
+spec: blueprint/v1
+name: layman
+
+agent:
+  build:
+    context: .
+    dockerfile: Dockerfile
+  interfaces:
+    messaging: true
+
+models:
+  anthropic:
+    provider: anthropic
+
+inputs:
+  slack-bot-token:
+    name: SLACK_BOT_TOKEN
+    datatype: string
+    secret: true
+    description: Bot token (xoxb). Posts Layman's DMs. Needs chat:write, im:write, im:history.
+  slack-user-token:
+    name: SLACK_USER_TOKEN
+    datatype: string
+    secret: true
+    optional: true
+    description: Your user token (xoxp). Reads threads you can see, searches, and removes your own thinking-face reaction so it stays private. Needs channels:history, groups:history, search:read, reactions:write.
+  slack-shortcut-app-token:
+    name: SLACK_SHORTCUT_APP_TOKEN
+    datatype: string
+    secret: true
+    optional: true
+    description: App-level token (xapp, connections:write) of the Layman Shortcut app. Enables the fully private one-click message shortcut.
+  owner-slack-user-id:
+    name: OWNER_SLACK_USER_ID
+    datatype: string
+    description: Your Slack member id (U...). Only you can trigger Layman.
+  github-token:
+    name: GITHUB_TOKEN
+    datatype: string
+    secret: true
+    optional: true
+    description: GitHub token used to cross-check code, PRs, and issues.
+  github-search-scope:
+    name: GITHUB_SEARCH_SCOPE
+    datatype: string
+    optional: true
+    description: 'GitHub search scope, for example "org:my-company".'
+
+dev:
+  interfaces:
+    messaging:
+      adapters: [web, slack]
+      slack:
+        actionable_reactions: [thinking_face]

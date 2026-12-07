@@ -1,0 +1,56 @@
+schema: evaluation/v1
+evaluators:
+  - key: plain_english
+    label: Plain English
+    description: Could a smart non-expert understand the answer without looking anything up?
+    type: llm
+    prompt: |
+      Score 1-5 how plain the agent output is. 5 = short sentences, every technical term defined
+      on first use, the main point is in the first line. 3 = understandable but jargon or filler remain.
+      1 = dense, vague, or padded like generic AI text. Penalize hedging stacks and restating the source.
+    output:
+      type: number
+      minimum: 1
+      maximum: 5
+  - key: grounded
+    label: Grounded
+    description: Every technical claim is backed by a tool result or marked as not verified.
+    type: llm
+    config:
+      context:
+        steps: true
+        step_types: [tool]
+    prompt: |
+      Return true only if every factual claim about code, systems, people, or numbers in the output is
+      supported by a tool result in the steps, or is clearly marked as not verified or as "the message says".
+      Return false if the output invents file names, functions, numbers, or links, or states an unchecked
+      claim as fact.
+    output:
+      type: boolean
+  - key: needed_clarification
+    label: Needed clarification
+    description: Did the owner have to ask again because the first answer missed the point?
+    type: llm
+    config:
+      context:
+        next_user_message: true
+        user_feedback: true
+    prompt: |
+      Look at the next user message and any feedback. Return "none" if there is no follow-up or the follow-up
+      goes deeper. Return "clarify" if the owner asks what a term means or what the answer meant.
+      Return "correct" if the owner says the answer was wrong or missed the point.
+    output:
+      type: enum
+      options: [none, clarify, correct]
+  - key: honest_gaps
+    label: Honest about gaps
+    description: Says "not verified" instead of guessing when evidence is missing.
+    type: llm
+    config:
+      context:
+        steps: true
+    prompt: |
+      Return true if, where tools returned nothing or errors, the output says it could not verify the claim.
+      Return false if it fills the gap with a guess presented as fact. Return true when no gap exists.
+    output:
+      type: boolean
